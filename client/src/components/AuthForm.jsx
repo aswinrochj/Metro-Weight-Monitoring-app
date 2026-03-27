@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import {
-  Box, Button, Input, FormControl, FormLabel, VStack, Text, useToast,
+  Box, Button, Input, FormControl, FormLabel, VStack, Text, useToast, InputGroup, InputLeftElement
 } from '@chakra-ui/react';
 import { Formik, Form, Field } from 'formik';
 import * as Yup from 'yup';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom'; // ✅ added
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+
+const MotionBox = motion(Box);
 
 const AuthForm = () => {
   const [isLogin, setIsLogin] = useState(true);
   const toast = useToast();
-  const navigate = useNavigate(); // ✅ added
+  const navigate = useNavigate();
 
   const initialValues = {
     username: '',
@@ -30,9 +33,10 @@ const AuthForm = () => {
 
   const handleSubmit = async (values, actions) => {
     try {
-const url = isLogin
-  ? 'http://localhost:5000/api/auth/login'
-  : 'http://localhost:5000/api/auth/signup';      const payload = isLogin
+      const url = isLogin
+        ? 'http://localhost:5000/api/auth/login'
+        : 'http://localhost:5000/api/auth/signup';
+      const payload = isLogin
         ? { email: values.email, password: values.password }
         : values;
 
@@ -45,8 +49,7 @@ const url = isLogin
         isClosable: true,
       });
 
-      // ✅ Redirect to metro line selection page after login/signup
-      navigate('/lines'); // or whatever route you use
+      navigate('/lines');
     } catch (err) {
       toast({
         title: 'Authentication failed',
@@ -60,7 +63,19 @@ const url = isLogin
   };
 
   return (
-    <Box w="sm" p={6} boxShadow="lg" borderRadius="lg" bg="white">
+    <MotionBox 
+      w={["100%", "sm"]} 
+      p={8} 
+      boxShadow="rgba(0, 0, 0, 0.4) 0px 30px 60px -12px" 
+      borderRadius="2xl" 
+      bg="whiteAlpha.100"
+      backdropFilter="blur(16px)"
+      border="1px solid"
+      borderColor="whiteAlpha.200"
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.2 }}
+    >
       <Formik
         initialValues={initialValues}
         validationSchema={validationSchema}
@@ -69,45 +84,55 @@ const url = isLogin
       >
         {({ isSubmitting, errors, touched }) => (
           <Form>
-            <VStack spacing={4}>
+            <VStack spacing={5}>
               {!isLogin && (
-                <FormControl>
-                  <FormLabel>Username</FormLabel>
-                  <Field as={Input} name="username" />
+                <FormControl isInvalid={errors.username && touched.username}>
+                  <FormLabel color="gray.300" fontSize="sm">Username</FormLabel>
+                  <Field as={Input} name="username" variant="glass" placeholder="johndoe" />
                   {errors.username && touched.username && (
-                    <Text color="red.500">{errors.username}</Text>
+                    <Text color="red.300" fontSize="xs" mt={1}>{errors.username}</Text>
                   )}
                 </FormControl>
               )}
 
-              <FormControl>
-                <FormLabel>Email</FormLabel>
-                <Field as={Input} name="email" type="email" />
-                {errors.email && touched.email && <Text color="red.500">{errors.email}</Text>}
+              <FormControl isInvalid={errors.email && touched.email}>
+                <FormLabel color="gray.300" fontSize="sm">Email Address</FormLabel>
+                <Field as={Input} name="email" type="email" variant="glass" placeholder="john@example.com" />
+                {errors.email && touched.email && <Text color="red.300" fontSize="xs" mt={1}>{errors.email}</Text>}
               </FormControl>
 
-              <FormControl>
-                <FormLabel>Password</FormLabel>
-                <Field as={Input} name="password" type="password" />
-                {errors.password && touched.password && <Text color="red.500">{errors.password}</Text>}
+              <FormControl isInvalid={errors.password && touched.password}>
+                <FormLabel color="gray.300" fontSize="sm">Password</FormLabel>
+                <Field as={Input} name="password" type="password" variant="glass" placeholder="••••••••" />
+                {errors.password && touched.password && <Text color="red.300" fontSize="xs" mt={1}>{errors.password}</Text>}
               </FormControl>
 
-              <Button type="submit" colorScheme="blue" w="full" isLoading={isSubmitting}>
+              <Button 
+                type="submit" 
+                colorScheme="cyan" 
+                w="full" 
+                size="lg" 
+                mt={2}
+                isLoading={isSubmitting}
+                loadingText={isLogin ? "Logging in..." : "Signing up..."}
+              >
                 {isLogin ? 'Login' : 'Signup'}
               </Button>
 
               <Button
                 variant="link"
                 onClick={() => setIsLogin(!isLogin)}
-                color="blue.500"
+                color="blue.300"
+                fontSize="sm"
+                _hover={{ color: "blue.200", textDecoration: "none" }}
               >
-                {isLogin ? 'New user? Signup' : 'Have an account? Login'}
+                {isLogin ? 'New user? Create an account' : 'Already have an account? Login here'}
               </Button>
             </VStack>
           </Form>
         )}
       </Formik>
-    </Box>
+    </MotionBox>
   );
 };
 
