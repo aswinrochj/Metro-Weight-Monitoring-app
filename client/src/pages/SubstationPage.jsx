@@ -9,6 +9,9 @@ import {
   Select,
 } from '@chakra-ui/react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
+
+const MotionBox = motion(Box);
 
 const stationData = {
   blue: [
@@ -30,7 +33,7 @@ const stationData = {
 
 const SubstationPage = () => {
   const [searchParams] = useSearchParams();
-  const line = searchParams.get('line')?.toLowerCase() || 'blue'; // fallback to blue
+  const line = searchParams.get('line')?.toLowerCase() || 'blue';
   const stations = stationData[line];
 
   const [currentStation, setCurrentStation] = useState('');
@@ -45,12 +48,11 @@ const SubstationPage = () => {
     navigate(`/timing?line=${line}&current=${currentStation}&destination=${destinationStation}`);
   };
 
-  // 🔴 Handle invalid line (e.g. /substations?line=orange)
   if (!stations) {
     return (
-      <Center minH="100vh">
-        <Box p={6} bg="red.100" borderRadius="md" boxShadow="lg">
-          <Text color="red.700" fontWeight="bold">
+      <Center minH="100vh" p={4}>
+        <Box p={6} bg="red.900" borderRadius="xl" boxShadow="lg" border="1px solid" borderColor="red.500">
+          <Text color="red.100" fontWeight="bold">
             Invalid line: "{line}". Please return to the home page and select a valid metro line.
           </Text>
         </Box>
@@ -59,17 +61,33 @@ const SubstationPage = () => {
   }
 
   return (
-    <Center minH="100vh">
-      <Box p={6} boxShadow="lg" borderRadius="lg" bg="white" w="md">
-        <VStack spacing={4}>
-          <Heading size="md">Select Stations ({line.toUpperCase()} Line)</Heading>
+    <Center minH="100vh" p={4} bgImage="radial-gradient(circle at 0% 0%, rgba(66, 153, 225, 0.1), rgba(0,0,0,0) 50%)">
+      <MotionBox 
+        p={8} 
+        boxShadow="rgba(0, 0, 0, 0.4) 0px 30px 60px -12px" 
+        borderRadius="2xl" 
+        bg="whiteAlpha.100" 
+        backdropFilter="blur(16px)"
+        border="1px solid"
+        borderColor="whiteAlpha.200"
+        w={["100%", "md"]}
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <VStack spacing={6} align="stretch">
+          <Heading size="md" textAlign="center" bgGradient="linear(to-r, cyan.400, blue.500)" bgClip="text">
+            Select Stations ({line.toUpperCase()} Line)
+          </Heading>
 
           <Box w="100%">
-            <Text mb={1}>Current Station</Text>
+            <Text mb={2} color="gray.300" fontSize="sm" fontWeight="medium">Current Station</Text>
             <Select
               placeholder="Select Current Station"
               value={currentStation}
               onChange={(e) => setCurrentStation(e.target.value)}
+              variant="glass"
+              size="lg"
             >
               {stations.map((station) => (
                 <option key={station} value={station}>
@@ -80,11 +98,13 @@ const SubstationPage = () => {
           </Box>
 
           <Box w="100%">
-            <Text mb={1}>Destination Station</Text>
+            <Text mb={2} color="gray.300" fontSize="sm" fontWeight="medium">Destination Station</Text>
             <Select
               placeholder="Select Destination Station"
               value={destinationStation}
               onChange={(e) => setDestinationStation(e.target.value)}
+              variant="glass"
+              size="lg"
             >
               {stations.map((station) => (
                 <option key={station} value={station}>
@@ -94,11 +114,17 @@ const SubstationPage = () => {
             </Select>
           </Box>
 
-          <Button colorScheme="blue" onClick={handleSubmit}>
+          <Button 
+            colorScheme="blue" 
+            size="lg" 
+            mt={4} 
+            onClick={handleSubmit}
+            boxShadow="0 4px 14px 0 rgba(49, 130, 206, 0.39)"
+          >
             Confirm and Continue
           </Button>
         </VStack>
-      </Box>
+      </MotionBox>
     </Center>
   );
 };
